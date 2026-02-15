@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARIANA 💗 Universo</title>
+
+<style>
+body {
+    margin: 0;
+    overflow: hidden;
+    background: #000;
+    font-family: Georgia, serif;
+    color: #ffd6eb;
+}
+
+canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+}
+
+.scene {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    perspective: 2000px;
+}
+
+.universe {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform-style: preserve-3d;
+    transform: translate(-50%, -50%);
+    animation: rotateUniverse 80s linear infinite;
+}
+
+@keyframes rotateUniverse {
+    from { transform: translate(-50%, -50%) rotateX(0deg) rotateY(0deg); }
+    to { transform: translate(-50%, -50%) rotateX(360deg) rotateY(360deg); }
+}
+
+.center-name {
+    position: absolute;
+    font-size: 4rem;
+    color: #ffb6c1;
+    text-shadow: 0 0 40px #ff69b4, 0 0 80px #ff1493;
+    transform: translate(-50%, -50%);
+}
+
+/* Órbita */
+.orbit {
+    position: absolute;
+    width: 1500px;
+    height: 1500px;
+    border: 1px solid rgba(255,182,193,0.15);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+}
+
+/* Elementos flotantes */
+.item {
+    position: absolute;
+    width: 200px;
+    height: 260px;
+    border-radius: 20px;
+    overflow: visible; /* importante para transparencia */
+    box-shadow: 0 0 40px rgba(255,105,180,0.8);
+    border: none;
+    background: transparent; /* SIN fondo */
+}
+
+.item img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain; /* mantiene transparencia real */
+    background: transparent;
+}
+
+.item video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 20px;
+}
+</style>
+</head>
+<body>
+
+<audio id="music" loop>
+    <source src="musica.mp3" type="audio/mpeg">
+</audio>
+
+<canvas id="stars"></canvas>
+
+<div class="scene">
+    <div class="universe">
+
+        <div class="orbit"></div>
+        <div class="center-name">ARIANA</div>
+
+        <!-- 10 FOTOS PNG TRANSPARENTES -->
+        <div class="item" style="transform: rotateY(0deg) translateZ(800px);"><img src="foto1.jpeg"></div>
+        <div class="item" style="transform: rotateY(36deg) translateZ(800px);"><img src="foto2.jpeg"></div>
+        <div class="item" style="transform: rotateY(72deg) translateZ(800px);"><img src="foto3.jpeg"></div>
+        <div class="item" style="transform: rotateY(108deg) translateZ(800px);"><img src="foto4.jpeg"></div>
+        <div class="item" style="transform: rotateY(144deg) translateZ(800px);"><img src="foto5.jpeg"></div>
+        <div class="item" style="transform: rotateY(180deg) translateZ(800px);"><img src="foto6.jpeg"></div>
+        <div class="item" style="transform: rotateY(216deg) translateZ(800px);"><img src="foto7.jpeg"></div>
+        <div class="item" style="transform: rotateY(252deg) translateZ(800px);"><img src="foto8.jpeg"></div>
+        <div class="item" style="transform: rotateY(288deg) translateZ(800px);"><img src="foto9.jpeg"></div>
+        <div class="item" style="transform: rotateY(324deg) translateZ(800px);"><img src="foto10.jpeg"></div>
+
+        <!-- VIDEOS -->
+        <div class="item" style="transform: rotateX(90deg) translateZ(600px);">
+            <video src="video1.mp4" autoplay muted loop playsinline></video>
+        </div>
+
+        <div class="item" style="transform: rotateX(-90deg) translateZ(600px);">
+            <video src="video2.mp4" autoplay muted loop playsinline></video>
+        </div>
+
+    </div>
+</div>
+
+<script>
+
+document.addEventListener("click", function() {
+    const music = document.getElementById("music");
+    music.volume = 0.25;
+    music.play();
+}, { once: true });
+
+const canvas = document.getElementById("stars");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let stars = [];
+
+for (let i = 0; i < 2500; i++) {
+    stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        size: Math.random() * 2,
+        speed: Math.random() * 0.4,
+        alpha: Math.random()
+    });
+}
+
+const constellations = [
+    [{x:200,y:200},{x:250,y:240},{x:300,y:220},{x:350,y:260},{x:400,y:240}],
+    [{x:900,y:400},{x:940,y:450},{x:980,y:420},{x:1020,y:470},{x:1060,y:430}]
+];
+
+function animate() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    stars.forEach(star=>{
+        star.y += star.speed;
+        if(star.y > canvas.height) star.y = 0;
+
+        ctx.beginPath();
+        ctx.arc(star.x,star.y,star.size,0,Math.PI*2);
+        ctx.fillStyle = "rgba(255,182,193,"+star.alpha+")";
+        ctx.fill();
+
+        star.alpha += (Math.random()-0.5)*0.05;
+        if(star.alpha<0.2) star.alpha=0.2;
+        if(star.alpha>1) star.alpha=1;
+    });
+
+    ctx.strokeStyle="rgba(255,182,193,0.3)";
+    ctx.lineWidth=1;
+
+    constellations.forEach(group=>{
+        ctx.beginPath();
+        group.forEach((s,i)=>{
+            if(i==0) ctx.moveTo(s.x,s.y);
+            else ctx.lineTo(s.x,s.y);
+        });
+        ctx.stroke();
+    });
+
+    requestAnimationFrame(animate);
+}
+
+animate();
+
+</script>
+
+</body>
+</html>
